@@ -1,0 +1,133 @@
+{
+  "name": "gitkit",
+  "displayName": "GitKit",
+  "publisher": "devlocal",
+  "icon": "resources/logo_x240.png",
+  "description": "Manage git changelists and shelves directly from the SCM panel",
+  "version": "0.1.0",
+  "engines": { "vscode": "^1.75.0" },
+  "preview": true,
+  "license": "MIT",
+  "categories": ["SCM Providers", "Other"],
+  "activationEvents": [
+    "workspaceContains:**/.git/info/exclude",
+    "workspaceContains:**/.vscode/changelists.json"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "gitkit.init",                              "title": "Initialize GitKit" },
+      { "command": "gitkit.views.changelists.refresh",         "title": "Refresh Changelists",          "icon": "$(refresh)" },
+      { "command": "gitkit.views.changelists.create",          "title": "Add Changelist",               "icon": "$(add)" },
+      { "command": "gitkit.views.changelists.rename",          "title": "Rename Changelist",            "icon": "$(edit)" },
+      { "command": "gitkit.views.changelists.addFile",         "title": "Add to Changelist",            "icon": "$(output-view-icon)" },
+      { "command": "gitkit.views.changelists.remove",          "title": "Delete Changelist" },
+      { "command": "gitkit.views.changelists.stage",           "title": "Stage All Files" },
+      { "command": "gitkit.views.changelists.removeFile",      "title": "Remove File from Changelist" },
+      { "command": "gitkit.views.changelists.stageFile",       "title": "Stage File" },
+      { "command": "gitkit.views.shelves.createShelf",         "title": "Create Shelf",                 "icon": "$(add)" },
+      { "command": "gitkit.views.shelves.applyShelf",          "title": "Apply Shelf",                  "icon": "$(cloud-download)" },
+      { "command": "gitkit.views.shelves.deleteShelf",         "title": "Delete Shelf",                 "icon": "$(trash)" },
+      { "command": "gitkit.views.shelves.applyShelfFile",      "title": "Apply File from Shelf",        "icon": "$(cloud-download)" },
+      { "command": "gitkit.views.shelves.addFileToShelf",      "title": "Add to Shelf",                 "icon": "$(archive)" },
+      { "command": "gitkit.views.shelves.refresh",             "title": "Refresh Shelves",              "icon": "$(refresh)" },
+      { "command": "gitkit.merge.openFile",                    "title": "GitKit: Open Merge Tool",    "icon": "$(git-merge)" },
+      { "command": "gitkit.merge.markResolved",                "title": "GitKit: Mark File as Resolved", "icon": "$(check)" },
+      { "command": "gitkit.views.branches.refresh",            "title": "Refresh Branches",             "icon": "$(refresh)" },
+      { "command": "gitkit.views.branches.fetch",              "title": "Fetch All",                    "icon": "$(cloud-download)" },
+      { "command": "gitkit.views.branches.newBranch",          "title": "New Branch",                   "icon": "$(add)" },
+      { "command": "gitkit.views.branches.newBranchFrom",      "title": "New Branch from Here..." },
+      { "command": "gitkit.views.branches.checkout",           "title": "Checkout" },
+      { "command": "gitkit.views.branches.mergeIntoCurrent",   "title": "Merge into Current Branch" },
+      { "command": "gitkit.views.branches.rebaseCurrentOnto",  "title": "Rebase Current onto This" },
+      { "command": "gitkit.views.branches.checkoutAndRebase",  "title": "Checkout and Rebase onto Current" },
+      { "command": "gitkit.views.branches.rename",             "title": "Rename..." },
+      { "command": "gitkit.views.branches.delete",             "title": "Delete Branch",                "icon": "$(trash)" },
+      { "command": "gitkit.views.branches.fetchRemote",        "title": "Fetch / Update" },
+      { "command": "gitkit.views.branches.update",             "title": "Pull",                         "icon": "$(cloud-download)" }
+    ],
+    "commandPalette": [
+      { "command": "gitkit.views.changelists.addFile",        "when": "false" },
+      { "command": "gitkit.views.changelists.removeFile",     "when": "false" },
+      { "command": "gitkit.views.changelists.remove",         "when": "false" },
+      { "command": "gitkit.views.changelists.stage",          "when": "false" },
+      { "command": "gitkit.views.changelists.stageFile",      "when": "false" },
+      { "command": "gitkit.views.changelists.rename",         "when": "false" },
+      { "command": "gitkit.views.changelists.create",         "when": "false" },
+      { "command": "gitkit.views.changelists.refresh",        "when": "false" },
+      { "command": "gitkit.views.shelves.applyShelf",         "when": "false" },
+      { "command": "gitkit.views.shelves.deleteShelf",        "when": "false" },
+      { "command": "gitkit.views.shelves.applyShelfFile",     "when": "false" },
+      { "command": "gitkit.views.shelves.addFileToShelf",     "when": "false" },
+      { "command": "gitkit.views.shelves.refresh",            "when": "false" },
+      { "command": "gitkit.views.branches.refresh",           "when": "false" },
+      { "command": "gitkit.views.branches.checkout",          "when": "false" },
+      { "command": "gitkit.views.branches.newBranchFrom",     "when": "false" },
+      { "command": "gitkit.views.branches.mergeIntoCurrent",  "when": "false" },
+      { "command": "gitkit.views.branches.rebaseCurrentOnto", "when": "false" },
+      { "command": "gitkit.views.branches.checkoutAndRebase", "when": "false" },
+      { "command": "gitkit.views.branches.rename",            "when": "false" },
+      { "command": "gitkit.views.branches.delete",            "when": "false" },
+      { "command": "gitkit.views.branches.fetchRemote",       "when": "false" },
+      { "command": "gitkit.views.branches.update",            "when": "false" }
+    ],
+    "views": {
+      "scm": [
+        { "id": "gitkit.views.changelists", "name": "Changelists", "contextualTitle": "GitKit" },
+        { "id": "gitkit.views.shelves",     "name": "Shelves",     "contextualTitle": "GitKit" },
+        { "id": "gitkit.views.branches",    "name": "Branches",    "contextualTitle": "GitKit" }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        { "command": "gitkit.views.changelists.create",     "when": "view == gitkit.views.changelists", "group": "navigation" },
+        { "command": "gitkit.views.changelists.refresh",    "when": "view == gitkit.views.changelists", "group": "navigation" },
+        { "command": "gitkit.views.shelves.createShelf",    "when": "view == gitkit.views.shelves",     "group": "navigation" },
+        { "command": "gitkit.views.shelves.refresh",        "when": "view == gitkit.views.shelves",     "group": "navigation" },
+        { "command": "gitkit.views.branches.newBranch",     "when": "view == gitkit.views.branches",    "group": "navigation" },
+        { "command": "gitkit.views.branches.fetch",         "when": "view == gitkit.views.branches",    "group": "navigation" },
+        { "command": "gitkit.views.branches.refresh",       "when": "view == gitkit.views.branches",    "group": "navigation" }
+      ],
+      "view/item/context": [
+        { "command": "gitkit.views.changelists.create",     "when": "view == gitkit.views.changelists && viewItem == changelistRoot", "group": "inline" },
+        { "command": "gitkit.views.changelists.rename",     "when": "view == gitkit.views.changelists && viewItem == changelist",     "group": "inline" },
+        { "command": "gitkit.views.changelists.remove",     "when": "view == gitkit.views.changelists && viewItem == changelist" },
+        { "command": "gitkit.views.changelists.stage",      "when": "view == gitkit.views.changelists && viewItem == changelist" },
+        { "command": "gitkit.views.changelists.removeFile", "when": "view == gitkit.views.changelists && viewItem == filePath" },
+        { "command": "gitkit.views.changelists.stageFile",  "when": "view == gitkit.views.changelists && viewItem == filePath" },
+        { "command": "gitkit.views.shelves.applyShelf",     "when": "view == gitkit.views.shelves && viewItem == shelf",      "group": "inline" },
+        { "command": "gitkit.views.shelves.deleteShelf",    "when": "view == gitkit.views.shelves && viewItem == shelf",      "group": "inline" },
+        { "command": "gitkit.views.shelves.applyShelfFile", "when": "view == gitkit.views.shelves && viewItem == shelfFile",  "group": "inline" },
+
+        { "command": "gitkit.views.branches.checkout",          "when": "view == gitkit.views.branches && viewItem =~ /^branch-(local|remote)$/",          "group": "1_checkout@1" },
+        { "command": "gitkit.views.branches.newBranchFrom",     "when": "view == gitkit.views.branches && viewItem =~ /^branch-(local|current|remote)$/",  "group": "1_checkout@2" },
+        { "command": "gitkit.views.branches.mergeIntoCurrent",  "when": "view == gitkit.views.branches && viewItem =~ /^branch-(local|remote)$/",          "group": "2_integrate@1" },
+        { "command": "gitkit.views.branches.rebaseCurrentOnto", "when": "view == gitkit.views.branches && viewItem =~ /^branch-(local|remote)$/",          "group": "2_integrate@2" },
+        { "command": "gitkit.views.branches.checkoutAndRebase", "when": "view == gitkit.views.branches && viewItem =~ /^branch-(local|remote)$/",          "group": "2_integrate@3" },
+        { "command": "gitkit.views.branches.rename",            "when": "view == gitkit.views.branches && viewItem =~ /^branch-(local|current)$/",         "group": "3_manage@1" },
+        { "command": "gitkit.views.branches.delete",            "when": "view == gitkit.views.branches && viewItem == branch-local",                       "group": "3_manage@2" },
+        { "command": "gitkit.views.branches.fetchRemote",       "when": "view == gitkit.views.branches && viewItem == branch-remote",                      "group": "3_manage@1" },
+        { "command": "gitkit.views.branches.update",            "when": "view == gitkit.views.branches && viewItem =~ /^branch-(local|current)$/",       "group": "3_manage@1" }
+      ],
+      "scm/resourceState/context": [
+        { "command": "gitkit.views.changelists.addFile",    "when": "scmProvider == git && scmResourceGroup == workingTree" },
+        { "command": "gitkit.views.shelves.addFileToShelf", "when": "scmProvider == git && scmResourceGroup == workingTree" },
+        { "command": "gitkit.merge.openFile",               "when": "scmProvider == git && scmResourceGroup == merge" }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "tsc -p ./",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.73.0",
+    "@types/node": "16.x",
+    "@typescript-eslint/eslint-plugin": "^5.42.0",
+    "@typescript-eslint/parser": "^5.42.0",
+    "eslint": "^8.26.0",
+    "typescript": "^4.8.4"
+  }
+}
