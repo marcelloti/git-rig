@@ -1,6 +1,6 @@
 // ─── Extension identity ───────────────────────────────────────────────────────
 
-export const EXTENSION_ID = 'gitkit';
+export const EXTENSION_ID = 'gitrig';
 
 export const VIEW_CHANGELISTS_ID = `${EXTENSION_ID}.views.changelists`;
 export const VIEW_SHELVES_ID     = `${EXTENSION_ID}.views.shelves`;
@@ -70,7 +70,7 @@ export const Msg = {
   gitRepoNotFound:      "No git repository found. Run 'git init' to create one.",
   cannotReadConfig:     'Could not read changelists from file.',
   cannotWriteConfig:    'Could not write changelists to file.',
-  initializingFiles:    'Initializing GitKit…',
+  initializingFiles:    'Initializing GitRig…',
   changelistNameEmpty:  'A changelist name is required.',
   changelistExists:     'A changelist with that name already exists.',
   changelistNotFound:   'Changelist not found.',
@@ -81,7 +81,7 @@ export const Msg = {
   renameChangelistHint: 'Rename changelist',
   enterUniqueName:      'Enter a unique changelist name',
   selectRepo:           'Select the repository',
-  askToInit:            'Initialize GitKit for this workspace?',
+  askToInit:            'Initialize GitRig for this workspace?',
 } as const;
 
 export enum InitChoice { Yes = 'Yes', Later = 'No, later' }

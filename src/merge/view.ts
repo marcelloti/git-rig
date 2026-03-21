@@ -36,7 +36,7 @@ export class MergeView {
       this.panel.reveal(vscode.ViewColumn.One);
     } else {
       this.panel = vscode.window.createWebviewPanel(
-        'gitkit.mergeEditor',
+        'gitrig.mergeEditor',
         `Merging: ${path.basename(filePath)}`,
         vscode.ViewColumn.One,
         { enableScripts: true, retainContextWhenHidden: true },
@@ -59,7 +59,7 @@ export class MergeView {
       const remaining = msg.remaining as number;
       if (remaining === 0) {
         await vscode.commands.executeCommand(
-          'gitkit.merge.markResolved',
+          'gitrig.merge.markResolved',
           vscode.Uri.file(this.state.filePath)
         );
         this.panel?.dispose();

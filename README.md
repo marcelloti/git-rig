@@ -1,4 +1,4 @@
-# GitKit
+# GitRig
 
 A toolkit that makes day-to-day git work easier — changelists, shelves, branch management and a merge tool, all integrated into the VS Code SCM panel.
 
@@ -58,13 +58,13 @@ A 3-panel merge editor that shows the local version, the result (editable), and 
 - Abort the merge at any time
 - After resolving all conflicts and saving, automatically runs `git add` and `git commit` to finalize the merge
 
-When a merge conflict is detected, GitKit shows a notification with a shortcut to open the tool:
+When a merge conflict is detected, GitRig shows a notification with a shortcut to open the tool:
 
 ![Merge conflict notification with Open Merge Tool button](image-4.png)
 
 The merge tool can also be opened from the Command Palette:
 
-![Command palette showing GitKit: Open Merge Tool](image-3.png)
+![Command palette showing GitRig: Open Merge Tool](image-3.png)
 
 ![3-panel merge editor with Local, Result and Incoming columns](image.png)
 

@@ -178,7 +178,7 @@ async function isWorkingTreeDirty(wsPath: string): Promise<boolean> {
   return out.trim().length > 0;
 }
 
-const STASH_MSG = 'GitKit: auto-stash before integrate';
+const STASH_MSG = 'GitRig: auto-stash before integrate';
 
 async function autoStash(wsPath: string): Promise<boolean> {
   if (!await isWorkingTreeDirty(wsPath)) { return false; }
