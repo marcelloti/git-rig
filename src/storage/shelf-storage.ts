@@ -7,6 +7,7 @@ import { join, dirname } from 'path';
 import { logger } from '../shared/logger';
 import { ShelfEntry } from '../shared/types';
 import { getStatusLines, isFileInHead } from '../git/status';
+import { isWindows } from '../shared/platform';
 
 const SHELVES_DIR = '.vscode/shelves';
 
@@ -14,9 +15,19 @@ function newShelfId(): string {
   return `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
 }
 
+// On Windows (cmd.exe), backslashes inside double-quoted strings are literal —
+// no escaping needed. Inner quotes are escaped with "".
+// On Unix (bash), backslashes must be escaped and inner quotes use \".
 function q(s: string): string {
+  if (isWindows) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
   return `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 }
+
+// On Windows, git may have core.autocrlf=true which can cause patch mismatches.
+// Overriding it to false for apply ensures patches are applied byte-for-byte.
+const gitApply = isWindows ? 'git -c core.autocrlf=false apply' : 'git apply';
 
 function ensureGitignored(wsPath: string, pattern: string): void {
   const gitignorePath = join(wsPath, '.gitignore');
@@ -191,7 +202,7 @@ export class ShelfStorage {
 
     if (existsSync(patchPath) && readFileSync(patchPath, 'utf-8').trim()) {
       try {
-        execSync(`git apply ${q(patchPath)}`, { cwd: wsPath });
+        execSync(`${gitApply} ${q(patchPath)}`, { cwd: wsPath });
       } catch (err) {
         throw new Error(`Patch apply failed (conflicts?): ${(err as Error).message}`);
       }
@@ -211,7 +222,7 @@ export class ShelfStorage {
         throw new Error('No patch content found for this shelf.');
       }
       try {
-        execSync(`git apply --include=${q(filePath)} ${q(patchPath)}`, { cwd: wsPath });
+        execSync(`${gitApply} --include=${q(filePath)} ${q(patchPath)}`, { cwd: wsPath });
       } catch (err) {
         throw new Error(`Patch apply failed for "${filePath}": ${(err as Error).message}`);
       }
