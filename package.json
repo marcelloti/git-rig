@@ -8,6 +8,7 @@
   "engines": { "vscode": "^1.75.0" },
   "preview": true,
   "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/marcelloti/git-kit.git" },
   "categories": ["SCM Providers", "Other"],
   "activationEvents": [
     "workspaceContains:**/.git/info/exclude",
