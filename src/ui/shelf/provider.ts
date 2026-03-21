@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { AnyShelfNode, ShelfRepoNode, ShelfNode, ShelfFileNode, buildShelfTreeItem } from './nodes';
-import { ShelfStorage } from '../../storage/ShelfStorage';
+import { ShelfStorage } from '../../storage/shelf-storage';
 import { RepoConfig } from '../../shared/types';
 
 export class ShelfProvider implements vscode.TreeDataProvider<AnyShelfNode> {

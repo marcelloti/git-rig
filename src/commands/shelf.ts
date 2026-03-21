@@ -1,6 +1,6 @@
 import { window, commands, ExtensionContext, QuickPickItem } from 'vscode';
 import { ShelfView } from '../ui/shelf/view';
-import { ShelfStorage } from '../storage/ShelfStorage';
+import { ShelfStorage } from '../storage/shelf-storage';
 import { ShelfNode, ShelfFileNode } from '../ui/shelf/nodes';
 import { Commands } from '../shared/constants';
 import { logger } from '../shared/logger';

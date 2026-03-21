@@ -1,7 +1,7 @@
 import { window, TreeView, ExtensionContext, workspace, Uri, RelativePattern, QuickPickItem } from 'vscode';
 import { ChangelistNode } from './nodes';
 import { ChangelistProvider } from './provider';
-import { ChangelistStorage, ChangelistDocument } from '../../storage/ChangelistStorage';
+import { ChangelistStorage, ChangelistDocument } from '../../storage/changelist-storage';
 import { getRepoStatus, isUntracked as checkUntracked } from '../../git/status';
 import { Msg, InitChoice, NO_FILES_PLACEHOLDER, LABEL_SEPARATOR, PATH_DELIM_RE, VIEW_CHANGELISTS_ID } from '../../shared/constants';
 import { store } from '../../shared/store';

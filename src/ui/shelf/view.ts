@@ -1,7 +1,7 @@
 import { ExtensionContext, TreeView, window, QuickPickItem } from 'vscode';
 import { ShelfProvider } from './provider';
 import { AnyShelfNode } from './nodes';
-import { ShelfStorage } from '../../storage/ShelfStorage';
+import { ShelfStorage } from '../../storage/shelf-storage';
 import { RepoConfig } from '../../shared/types';
 import { VIEW_SHELVES_ID } from '../../shared/constants';
 
