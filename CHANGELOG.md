@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Fix branch commands not registering when no git repository is found
+- Remove `.vscode` and `.claude` from version control
+
 ## 0.1.0
 
 - Initial release

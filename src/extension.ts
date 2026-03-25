@@ -34,6 +34,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     logger.appendLine(`Git repo: "${folder.name}" → ${toplevel}`);
   }
 
+  const branchView = new BranchView(context, repos);
+  registerBranchCommands({ view: branchView, context });
+
   if (!repos.length) {
     logger.appendLine('No git repositories found.');
     return;
@@ -47,9 +50,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   const shelfView = new ShelfView(context, repos);
   registerShelfCommands({ view: shelfView, context });
-
-  const branchView = new BranchView(context, repos);
-  registerBranchCommands({ view: branchView, context });
 
   registerMergeCommands({
     context,

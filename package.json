@@ -4,7 +4,7 @@
   "publisher": "MarcelloCosta",
   "icon": "resources/logo_x240.png",
   "description": "Manage git changelists and shelves directly from the SCM panel",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "engines": { "vscode": "^1.75.0" },
   "preview": true,
   "license": "MIT",
