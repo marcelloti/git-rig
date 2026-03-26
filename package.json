@@ -4,7 +4,7 @@
   "publisher": "MarcelloCosta",
   "icon": "resources/logo_x240.png",
   "description": "Manage git changelists and shelves directly from the SCM panel",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "engines": { "vscode": "^1.75.0" },
   "preview": true,
   "license": "MIT",
@@ -36,6 +36,7 @@
       { "command": "gitrig.merge.markResolved",                "title": "GitRig: Mark File as Resolved", "icon": "$(check)" },
       { "command": "gitrig.views.branches.refresh",            "title": "Refresh Branches",             "icon": "$(refresh)" },
       { "command": "gitrig.views.branches.fetch",              "title": "Fetch All",                    "icon": "$(cloud-download)" },
+      { "command": "gitrig.views.branches.filter",             "title": "Filter Branches",              "icon": "$(filter)" },
       { "command": "gitrig.views.branches.newBranch",          "title": "New Branch",                   "icon": "$(add)" },
       { "command": "gitrig.views.branches.newBranchFrom",      "title": "New Branch from Here..." },
       { "command": "gitrig.views.branches.checkout",           "title": "Checkout" },
@@ -62,6 +63,7 @@
       { "command": "gitrig.views.shelves.addFileToShelf",     "when": "false" },
       { "command": "gitrig.views.shelves.refresh",            "when": "false" },
       { "command": "gitrig.views.branches.refresh",           "when": "false" },
+      { "command": "gitrig.views.branches.filter",            "when": "false" },
       { "command": "gitrig.views.branches.checkout",          "when": "false" },
       { "command": "gitrig.views.branches.newBranchFrom",     "when": "false" },
       { "command": "gitrig.views.branches.mergeIntoCurrent",  "when": "false" },
@@ -87,6 +89,7 @@
         { "command": "gitrig.views.shelves.refresh",        "when": "view == gitrig.views.shelves",     "group": "navigation" },
         { "command": "gitrig.views.branches.newBranch",     "when": "view == gitrig.views.branches",    "group": "navigation" },
         { "command": "gitrig.views.branches.fetch",         "when": "view == gitrig.views.branches",    "group": "navigation" },
+        { "command": "gitrig.views.branches.filter",        "when": "view == gitrig.views.branches",    "group": "navigation" },
         { "command": "gitrig.views.branches.refresh",       "when": "view == gitrig.views.branches",    "group": "navigation" }
       ],
       "view/item/context": [

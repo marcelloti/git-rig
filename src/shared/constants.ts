@@ -38,6 +38,7 @@ export const Commands = {
   branch: {
     refresh:           `${VIEW_BRANCHES_ID}.refresh`,
     fetch:             `${VIEW_BRANCHES_ID}.fetch`,
+    filter:            `${VIEW_BRANCHES_ID}.filter`,
     newBranch:         `${VIEW_BRANCHES_ID}.newBranch`,
     newBranchFrom:     `${VIEW_BRANCHES_ID}.newBranchFrom`,
     checkout:          `${VIEW_BRANCHES_ID}.checkout`,

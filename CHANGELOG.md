@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Branch list: add filter button in toolbar to search branches by name (case-insensitive, substring match)
+
 ## 0.1.1
 
 - Fix branch commands not registering when no git repository is found

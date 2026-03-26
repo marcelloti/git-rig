@@ -59,10 +59,18 @@ class BranchProvider implements vscode.TreeDataProvider<AnyBranchNode> {
   readonly onDidChangeTreeData = this._onChange.event;
 
   private _cache: Branch[] = [];
+  private _filter = '';
 
   constructor(private readonly repos: RepoConfig[]) {}
 
   refresh(): void { this._onChange.fire(); }
+
+  setFilter(text: string): void {
+    this._filter = text.trim().toLowerCase();
+    this._onChange.fire();
+  }
+
+  get filter(): string { return this._filter; }
 
   getTreeItem(node: AnyBranchNode): vscode.TreeItem { return node; }
 
@@ -70,6 +78,7 @@ class BranchProvider implements vscode.TreeDataProvider<AnyBranchNode> {
     if (node instanceof BranchGroupNode) {
       return this._cache
         .filter(b => b.kind === node.branchKind)
+        .filter(b => !this._filter || b.name.toLowerCase().includes(this._filter))
         .sort((a, b) => {
           if (a.isCurrent) { return -1; }
           if (b.isCurrent) { return  1; }
@@ -86,8 +95,12 @@ class BranchProvider implements vscode.TreeDataProvider<AnyBranchNode> {
 
     this._cache = await listBranches(wsPath);
 
-    const groups: AnyBranchNode[] = [new BranchGroupNode('Local Branches', 'local', wsPath)];
-    if (this._cache.some(b => b.kind === 'remote')) {
+    const matches = (b: Branch) => !this._filter || b.name.toLowerCase().includes(this._filter);
+    const groups: AnyBranchNode[] = [];
+    if (this._cache.some(b => b.kind === 'local'  && matches(b))) {
+      groups.push(new BranchGroupNode('Local Branches',  'local',  wsPath));
+    }
+    if (this._cache.some(b => b.kind === 'remote' && matches(b))) {
       groups.push(new BranchGroupNode('Remote Branches', 'remote', wsPath));
     }
     return groups;
@@ -111,5 +124,12 @@ export class BranchView {
 
   get wsPath(): string { return this.repos[0]?.workspaceRootUri.fsPath ?? ''; }
 
+  get filter(): string { return this.provider.filter; }
+
   refresh(): void { this.provider.refresh(); }
+
+  setFilter(text: string): void {
+    this.provider.setFilter(text);
+    this.view.message = text.trim() ? `Filter: "${text.trim()}"` : undefined;
+  }
 }
