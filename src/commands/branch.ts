@@ -47,14 +47,13 @@ export function registerBranchCommands(opts: {
 
   // ── Filter ────────────────────────────────────────────────────────────────────
   reg(Commands.branch.filter, async () => {
-    const text = await vscode.window.showInputBox({
-      title:       'Filter Branches',
-      prompt:      'Filter by name (leave empty to clear)',
-      value:       view.filter,
-      placeHolder: 'e.g. feature',
-    });
-    if (text === undefined) { return; } // cancelled
-    view.setFilter(text);
+    const box = vscode.window.createInputBox();
+    box.placeholder = 'Filter branches by name...';
+    box.value       = view.filter;
+    box.onDidChangeValue(text => view.setFilter(text));
+    box.onDidAccept(() => box.hide());
+    box.onDidHide(() => box.dispose());
+    box.show();
   });
 
   // ── Fetch all remotes ─────────────────────────────────────────────────────────
