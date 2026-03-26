@@ -1,12 +1,8 @@
 # Changelog
 
-## 0.1.3
-
-- Branch list: filter is now real-time — tree updates on every keystroke
-
 ## 0.1.2
 
-- Branch list: add filter button in toolbar to search branches by name (case-insensitive, substring match)
+- Branch list: add filter button in toolbar — real-time substring search, case-insensitive
 
 ## 0.1.1
 
