@@ -16,12 +16,16 @@ import { RepoConfig } from './shared/types';
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   logger.appendLine(`"${EXTENSION_ID}" activated`);
 
+  // Register branch view/commands early so VSCode never sees "command not found",
+  // even when there is no trusted workspace or no git repos.
+  const repos: RepoConfig[] = [];
+  const branchView = new BranchView(context, repos);
+  registerBranchCommands({ view: branchView, context });
+
   if (!WorkspaceAdapter.hasWorkspace || !WorkspaceAdapter.isTrusted) {
     logger.appendLine('No trusted workspace found — extension inactive.');
     return;
   }
-
-  const repos: RepoConfig[] = [];
 
   for (const folder of WorkspaceAdapter.folders ?? []) {
     const toplevel = GitManager.getRootPath(folder.uri.fsPath);
@@ -34,8 +38,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     logger.appendLine(`Git repo: "${folder.name}" → ${toplevel}`);
   }
 
-  const branchView = new BranchView(context, repos);
-  registerBranchCommands({ view: branchView, context });
+  // Refresh the branch tree now that repos have been discovered
+  branchView.refresh();
 
   if (!repos.length) {
     logger.appendLine('No git repositories found.');

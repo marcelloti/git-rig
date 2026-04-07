@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- Fix "command not found" error when extension activates without a trusted workspace or git repo
+
 ## 0.1.2
 
 - Branch list: add filter button in toolbar — real-time substring search, case-insensitive
