@@ -11,6 +11,7 @@ export enum GitOp {
   AssumeUnchanged  = 'update-index --assume-unchanged',
   UnassumeUnchanged = 'update-index --no-assume-unchanged',
   CheckInit        = 'rev-parse --is-inside-work-tree',
+  ResetHead        = 'reset HEAD --',
   Status           = 'status --short',
 }
 

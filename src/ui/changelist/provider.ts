@@ -8,6 +8,7 @@ type ViewState = {
   tree: TreeType;
   nodes: Record<string, ChangelistNode | undefined>;
   isMultiRoot: boolean;
+  getDefaultWsUri(): vscode.Uri | undefined;
   getRepoWorkspaceUri(name: string): vscode.Uri;
 };
 
@@ -17,7 +18,6 @@ export class ChangelistProvider implements vscode.TreeDataProvider<ChangelistNod
 
   constructor(
     private readonly state: ViewState,
-    private readonly defaultWsUri: vscode.Uri,
   ) {
     vscode.commands.registerCommand(`${VIEW_CHANGELISTS_ID}.openFile`, (uri: vscode.Uri) => {
       logger.appendLine(`openFile: ${uri.fsPath}`);
@@ -58,7 +58,8 @@ export class ChangelistProvider implements vscode.TreeDataProvider<ChangelistNod
 
     const wsUri = this.state.isMultiRoot && element.parentKey
       ? this.state.getRepoWorkspaceUri(element.parentKey)
-      : this.defaultWsUri;
+      : this.state.getDefaultWsUri();
+    if (!wsUri) { return []; }
 
     return Object.keys(clTree)
       .map(k => {

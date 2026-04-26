@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { ShelfEntry } from '../../shared/types';
+import { Commands } from '../../shared/constants';
 
 export class ShelfRepoNode {
   readonly kind = 'repo' as const;
@@ -46,10 +47,15 @@ export function buildShelfTreeItem(node: AnyShelfNode): vscode.TreeItem {
     return item;
   }
 
-  // ShelfFileNode
+  // ShelfFileNode — click opens diff view
   const item = new vscode.TreeItem(node.filePath);
   item.contextValue = 'shelfFile';
   item.iconPath     = new vscode.ThemeIcon('file');
   item.description  = node.shelfEntry.untrackedFiles.includes(node.filePath) ? 'new' : 'modified';
+  item.command      = {
+    command:   Commands.shelf.diffFile,
+    title:     'Compare with Original',
+    arguments: [node],
+  };
   return item;
 }

@@ -68,6 +68,54 @@ The merge tool can also be opened from the Command Palette:
 
 ![3-panel merge editor with Local, Result and Incoming columns](image.png)
 
+## AI Integration (MCP Server)
+
+GitRig includes a built-in [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) server that allows AI coding assistants like Claude Code to query your changelists and shelves.
+
+### How it works
+
+When GitRig activates in a project, it automatically adds its MCP server entry to the `.mcp.json` file in the project root (gitignored). If the file already exists with other MCP servers configured, GitRig **merges** its entry without affecting the others. If the GitRig entry is already present and up to date, the file is left untouched. Claude Code reads this file and discovers the GitRig MCP server — **no manual configuration needed**.
+
+### Available tools
+
+| Tool | Description |
+|---|---|
+| `gitrig_list_changelists` | List all changelists and their files |
+| `gitrig_get_changelist_files` | Get files for a specific changelist |
+| `gitrig_list_shelves` | List all shelves with metadata |
+| `gitrig_get_shelf` | Get shelf details including patch content |
+| `gitrig_get_excluded_files` | Get all files across all changelists (useful for excluding from commits) |
+
+### Example usage with Claude Code
+
+> "Commit all my changes but don't include the files in the DO NOT COMMIT changelist"
+
+Claude Code will automatically call `gitrig_get_excluded_files`, identify the files to skip, and stage only the remaining files before committing.
+
+> "What files are in my shelves?"
+
+Claude Code will call `gitrig_list_shelves` and show you the contents.
+
+### Manual setup (if auto-discovery doesn't work)
+
+If the `.mcp.json` wasn't generated automatically, create it in the project root:
+
+```json
+{
+  "mcpServers": {
+    "gitrig": {
+      "command": "node",
+      "args": ["<path-to-extension>/out/mcp/server.js"],
+      "env": {
+        "GITRIG_WORKSPACE": "<path-to-your-project>"
+      }
+    }
+  }
+}
+```
+
+Replace `<path-to-extension>` with the GitRig extension path (e.g. `~/.vscode/extensions/MarcelloCosta.gitrig-0.2.2`).
+
 ## Requirements
 
 - VS Code 1.75+

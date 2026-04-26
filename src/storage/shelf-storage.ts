@@ -9,7 +9,7 @@ import { ShelfEntry } from '../shared/types';
 import { getStatusLines, isFileInHead } from '../git/status';
 import { isWindows } from '../shared/platform';
 
-const SHELVES_DIR = '.vscode/shelves';
+export const SHELVES_DIR = '.vscode/shelves';
 
 function newShelfId(): string {
   return `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
@@ -26,8 +26,27 @@ function q(s: string): string {
 }
 
 // On Windows, git may have core.autocrlf=true which can cause patch mismatches.
-// Overriding it to false for apply ensures patches are applied byte-for-byte.
-const gitApply = isWindows ? 'git -c core.autocrlf=false apply' : 'git apply';
+const gitBase = isWindows ? 'git -c core.autocrlf=false apply' : 'git apply';
+
+/** Try apply strategies in order: strict → 3-way merge → reject (best-effort).
+ *  Returns 'clean' if applied fully, 'reject' if .rej files were created. */
+function tryApply(args: string, cwd: string): 'clean' | 'reject' {
+  const strategies = [
+    `${gitBase} --whitespace=nowarn ${args}`,
+    `${gitBase} --whitespace=nowarn --3way ${args}`,
+  ];
+  for (const cmd of strategies) {
+    try { execSync(cmd, { cwd, stdio: 'pipe' }); return 'clean'; } catch { /**/ }
+  }
+  // Last resort — reject mode applies what it can, saves .rej for the rest
+  try {
+    execSync(`${gitBase} --whitespace=nowarn --reject ${args}`, { cwd, stdio: 'pipe' });
+    return 'clean';
+  } catch {
+    // --reject exits non-zero even when partial apply succeeds; treat as warning
+    return 'reject';
+  }
+}
 
 function ensureGitignored(wsPath: string, pattern: string): void {
   const gitignorePath = join(wsPath, '.gitignore');
@@ -151,7 +170,8 @@ export class ShelfStorage {
     const allFiles = [...entry.trackedFiles, ...entry.untrackedFiles];
 
     if (allFiles.includes(filePath)) {
-      throw new Error(`"${filePath}" is already in shelf "${entry.name}".`);
+      // Remove old version before re-adding with updated content
+      entry = this.removeFile(entry, filePath, wsPath);
     }
 
     if (isFileInHead(filePath, wsPath)) {
@@ -195,25 +215,27 @@ export class ShelfStorage {
     return entry;
   }
 
-  /** Restores all changes from a shelf to the working tree. */
-  static apply(entry: ShelfEntry, wsPath: string): void {
+  /** Restores all changes from a shelf to the working tree. Returns true if hunks were rejected. */
+  static apply(entry: ShelfEntry, wsPath: string): boolean {
     const shelfDir  = join(wsPath, SHELVES_DIR, entry.id);
     const patchPath = join(shelfDir, 'changes.patch');
 
+    let hadRejects = false;
     if (existsSync(patchPath) && readFileSync(patchPath, 'utf-8').trim()) {
-      try {
-        execSync(`${gitApply} ${q(patchPath)}`, { cwd: wsPath });
-      } catch (err) {
-        throw new Error(`Patch apply failed (conflicts?): ${(err as Error).message}`);
-      }
+      hadRejects = tryApply(q(patchPath), wsPath) === 'reject';
     }
 
     this.restoreUntrackedFiles(shelfDir, wsPath);
-    logger.appendLine(`[Shelf] Applied "${entry.name}"`);
+    if (hadRejects) {
+      logger.appendLine(`[Shelf] Applied "${entry.name}" with rejected hunks (.rej files created)`);
+    } else {
+      logger.appendLine(`[Shelf] Applied "${entry.name}"`);
+    }
+    return hadRejects;
   }
 
-  /** Restores a single file from a shelf. */
-  static applyFile(entry: ShelfEntry, filePath: string, wsPath: string): void {
+  /** Restores a single file from a shelf. Returns 'reject' if hunks were rejected. */
+  static applyFile(entry: ShelfEntry, filePath: string, wsPath: string): 'clean' | 'reject' {
     const shelfDir = join(wsPath, SHELVES_DIR, entry.id);
 
     if (entry.trackedFiles.includes(filePath)) {
@@ -221,13 +243,13 @@ export class ShelfStorage {
       if (!existsSync(patchPath) || !readFileSync(patchPath, 'utf-8').trim()) {
         throw new Error('No patch content found for this shelf.');
       }
-      try {
-        execSync(`${gitApply} --include=${q(filePath)} ${q(patchPath)}`, { cwd: wsPath });
-      } catch (err) {
-        throw new Error(`Patch apply failed for "${filePath}": ${(err as Error).message}`);
+      const result = tryApply(`--include=${q(filePath)} ${q(patchPath)}`, wsPath);
+      if (result === 'reject') {
+        logger.appendLine(`[Shelf] Applied "${filePath}" from "${entry.name}" with rejected hunks`);
+        return 'reject';
       }
       logger.appendLine(`[Shelf] Applied file "${filePath}" from "${entry.name}"`);
-      return;
+      return 'clean';
     }
 
     if (entry.untrackedFiles.includes(filePath)) {
@@ -241,7 +263,7 @@ export class ShelfStorage {
             mkdirSync(dirname(full), { recursive: true });
             writeFileSync(full, content);
             logger.appendLine(`[Shelf] Restored untracked "${filePath}" from "${entry.name}"`);
-            return;
+            return 'clean';
           }
         } catch { /**/ }
       }
@@ -249,6 +271,93 @@ export class ShelfStorage {
     }
 
     throw new Error(`"${filePath}" is not part of shelf "${entry.name}".`);
+  }
+
+  /** Removes a single file from a shelf (metadata + patch/content). */
+  static removeFile(entry: ShelfEntry, filePath: string, wsPath: string): ShelfEntry {
+    const shelfDir = join(wsPath, SHELVES_DIR, entry.id);
+
+    if (entry.trackedFiles.includes(filePath)) {
+      // Filter the file's diff out of the combined patch
+      const patchPath = join(shelfDir, 'changes.patch');
+      if (existsSync(patchPath)) {
+        const patch = readFileSync(patchPath, 'utf-8');
+        const sections = patch.split(/(?=^diff --git )/m);
+        const filtered = sections.filter(s =>
+          !s.includes(`a/${filePath}`) || !s.includes(`b/${filePath}`)
+        ).join('');
+        writeFileSync(patchPath, filtered);
+      }
+      entry = { ...entry, trackedFiles: entry.trackedFiles.filter(f => f !== filePath) };
+    } else if (entry.untrackedFiles.includes(filePath)) {
+      // Remove the content snapshot
+      const newFilesDir = join(shelfDir, 'new_files');
+      if (existsSync(newFilesDir)) {
+        for (const fname of readdirSync(newFilesDir)) {
+          try {
+            const data = JSON.parse(readFileSync(join(newFilesDir, fname), 'utf-8'));
+            if (data.path === filePath) { rmSync(join(newFilesDir, fname)); break; }
+          } catch { /**/ }
+        }
+      }
+      entry = { ...entry, untrackedFiles: entry.untrackedFiles.filter(f => f !== filePath) };
+    }
+
+    writeFileSync(join(shelfDir, 'metadata.json'), JSON.stringify(entry, null, 2));
+    logger.appendLine(`[Shelf] Removed "${filePath}" from shelf "${entry.name}"`);
+    return entry;
+  }
+
+  /** Renames a file inside a shelf (changes the path it will be applied to). */
+  static renameFile(entry: ShelfEntry, oldPath: string, newPath: string, wsPath: string): ShelfEntry {
+    const shelfDir = join(wsPath, SHELVES_DIR, entry.id);
+
+    if (entry.trackedFiles.includes(oldPath)) {
+      // Update paths in the patch file
+      const patchPath = join(shelfDir, 'changes.patch');
+      if (existsSync(patchPath)) {
+        let patch = readFileSync(patchPath, 'utf-8');
+        const oldNorm = oldPath.replace(/\\/g, '/');
+        const newNorm = newPath.replace(/\\/g, '/');
+        patch = patch
+          .replace(new RegExp(`a/${oldNorm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'g'), `a/${newNorm}`)
+          .replace(new RegExp(`b/${oldNorm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'g'), `b/${newNorm}`);
+        writeFileSync(patchPath, patch);
+      }
+      entry = { ...entry, trackedFiles: entry.trackedFiles.map(f => f === oldPath ? newPath : f) };
+    } else if (entry.untrackedFiles.includes(oldPath)) {
+      // Update path in the content JSON
+      const newFilesDir = join(shelfDir, 'new_files');
+      if (existsSync(newFilesDir)) {
+        for (const fname of readdirSync(newFilesDir)) {
+          const fp = join(newFilesDir, fname);
+          try {
+            const data = JSON.parse(readFileSync(fp, 'utf-8'));
+            if (data.path === oldPath) {
+              data.path = newPath;
+              writeFileSync(fp, JSON.stringify(data));
+              break;
+            }
+          } catch { /**/ }
+        }
+      }
+      entry = { ...entry, untrackedFiles: entry.untrackedFiles.map(f => f === oldPath ? newPath : f) };
+    } else {
+      return entry;
+    }
+
+    writeFileSync(join(shelfDir, 'metadata.json'), JSON.stringify(entry, null, 2));
+    logger.appendLine(`[Shelf] Renamed "${oldPath}" → "${newPath}" in shelf "${entry.name}"`);
+    return entry;
+  }
+
+  /** Renames a shelf. */
+  static rename(entry: ShelfEntry, newName: string, wsPath: string): ShelfEntry {
+    const shelfDir = join(wsPath, SHELVES_DIR, entry.id);
+    entry = { ...entry, name: newName };
+    writeFileSync(join(shelfDir, 'metadata.json'), JSON.stringify(entry, null, 2));
+    logger.appendLine(`[Shelf] Renamed to "${newName}"`);
+    return entry;
   }
 
   /** Permanently deletes a shelf from disk. */

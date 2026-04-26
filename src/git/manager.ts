@@ -22,7 +22,8 @@ export class GitManager {
   static getRootPath(path: string): string | null {
     try {
       return execSync('git rev-parse --show-toplevel', { cwd: path, encoding: 'utf-8' }).trim();
-    } catch {
+    } catch (err) {
+      logger.appendLine(`[GitManager] getRootPath("${path}") failed: ${(err as Error).message}`);
       return null;
     }
   }

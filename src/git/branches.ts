@@ -160,7 +160,12 @@ async function runWithConflictCheck(cmd: string, wsPath: string): Promise<{ hadC
     return { hadConflicts: false };
   } catch (err) {
     const msg = (err as Error).message.toLowerCase();
-    if (msg.includes('conflict') || msg.includes('rebase')) {
+    // Detect conflicts: git typically says "conflict", "merge failed", "automatic merge failed",
+    // "could not apply", or leaves rebase/merge state behind
+    if (msg.includes('conflict')
+        || msg.includes('automatic merge failed')
+        || msg.includes('could not apply')
+        || msg.includes('rebase')) {
       return { hadConflicts: true };
     }
     throw err;

@@ -35,9 +35,15 @@ export function getStatusLines(wsPath: string): StatusEntry[] {
   }
 }
 
-/** Returns true when the file is untracked (`??`) in the given status list. */
+/** Returns true when the file is untracked (`??`) in the given status list.
+ *  Also matches files inside untracked directories (git shows `?? dir/`). */
 export function isUntracked(filePath: string, entries: StatusEntry[]): boolean {
-  return entries.some(e => e.code.trim() === '??' && e.path.includes(filePath));
+  return entries.some(e => e.code.trim() === '??' && (e.path.includes(filePath) || filePath.startsWith(e.path)));
+}
+
+/** Returns true when the file has staged changes (first column is not space or ?). */
+export function isStaged(filePath: string, entries: StatusEntry[]): boolean {
+  return entries.some(e => e.code[0] !== ' ' && e.code[0] !== '?' && (e.path.includes(filePath) || filePath.startsWith(e.path)));
 }
 
 /** Returns true when the file exists in HEAD (i.e. is tracked by git). */

@@ -18,7 +18,11 @@ export const Commands = {
     stage:      `${VIEW_CHANGELISTS_ID}.stage`,
     addFile:    `${VIEW_CHANGELISTS_ID}.addFile`,
     removeFile: `${VIEW_CHANGELISTS_ID}.removeFile`,
-    stageFile:  `${VIEW_CHANGELISTS_ID}.stageFile`,
+    stageFile:      `${VIEW_CHANGELISTS_ID}.stageFile`,
+    moveFile:       `${VIEW_CHANGELISTS_ID}.moveFile`,
+    shelveFile:     `${VIEW_CHANGELISTS_ID}.shelveFile`,
+    exportPatch:    `${VIEW_CHANGELISTS_ID}.exportPatch`,
+    exportFilePatch:`${VIEW_CHANGELISTS_ID}.exportFilePatch`,
   },
 
   shelf: {
@@ -26,7 +30,15 @@ export const Commands = {
     apply:        `${VIEW_SHELVES_ID}.applyShelf`,
     applyFile:    `${VIEW_SHELVES_ID}.applyShelfFile`,
     addFile:      `${VIEW_SHELVES_ID}.addFileToShelf`,
+    moveFile:     `${VIEW_SHELVES_ID}.moveShelfFile`,
     delete:       `${VIEW_SHELVES_ID}.deleteShelf`,
+    rename:       `${VIEW_SHELVES_ID}.renameShelf`,
+    moveToChangelist:`${VIEW_SHELVES_ID}.moveToChangelist`,
+    exportPatch:    `${VIEW_SHELVES_ID}.exportPatch`,
+    exportFilePatch:`${VIEW_SHELVES_ID}.exportFilePatch`,
+    renameFile:   `${VIEW_SHELVES_ID}.renameShelfFile`,
+    deleteFile:   `${VIEW_SHELVES_ID}.deleteShelfFile`,
+    diffFile:     `${VIEW_SHELVES_ID}.diffShelfFile`,
     refresh:      `${VIEW_SHELVES_ID}.refresh`,
   },
 
@@ -57,6 +69,16 @@ export const Commands = {
 export const DEFAULT_CHANGELIST_NAME = 'Changes';
 export const NO_FILES_PLACEHOLDER    = 'No files';
 export const LABEL_SEPARATOR         = '⠀'; // zero-width non-breaking space
+
+// ─── Drag & drop MIME types ───────────────────────────────────────────────────
+
+export const DND_MIME_CHANGELIST = 'application/vnd.gitrig.changelist-files';
+export const DND_MIME_SHELF      = 'application/vnd.gitrig.shelf-files';
+export const DND_MIME_URI_LIST   = 'text/uri-list';
+
+// ─── Cross-tree drag state (in-memory, same extension runtime) ───────────────
+
+export const dragState: { data: any; mime: string } = { data: null, mime: '' };
 
 // ─── Regular expressions ──────────────────────────────────────────────────────
 

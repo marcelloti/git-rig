@@ -7,11 +7,11 @@ import { logger }              from '../shared/logger';
 import { run }                 from '../git/runner';
 
 export function registerMergeCommands(opts: {
-  context:   vscode.ExtensionContext;
-  wsRoots:   string[];        // workspace folder fsPaths
-  gitDirs:   string[];        // corresponding .git dirs
-}): void {
-  const { context, wsRoots, gitDirs } = opts;
+  context:    vscode.ExtensionContext;
+  getWsRoots: () => string[];
+  getGitDirs: () => string[];
+}): { setupWatchers: () => void } {
+  const { context, getWsRoots, getGitDirs } = opts;
   const view = new MergeView(context);
 
   // ── Open merge tool for a specific file ───────────────────────────────────
@@ -19,7 +19,7 @@ export function registerMergeCommands(opts: {
     vscode.commands.registerCommand(Commands.merge.openFile, async (uri?: vscode.Uri) => {
       if (!uri) {
         // If no URI provided, let user pick from conflicted files
-        uri = await pickConflictedFile(wsRoots);
+        uri = await pickConflictedFile(getWsRoots());
         if (!uri) { return; }
       }
       await view.open(uri);
@@ -30,6 +30,7 @@ export function registerMergeCommands(opts: {
   context.subscriptions.push(
     vscode.commands.registerCommand(Commands.merge.markResolved, async (uri?: vscode.Uri) => {
       if (!uri) { return; }
+      const wsRoots = getWsRoots();
       const wsRoot = wsRoots.find(r => uri!.fsPath.startsWith(r)) ?? wsRoots[0];
       if (!wsRoot) { return; }
       const rel = path.relative(wsRoot, uri.fsPath);
@@ -58,43 +59,51 @@ export function registerMergeCommands(opts: {
   );
 
   // ── Auto-detect conflicts when .git state files change ────────────────────
-  for (let i = 0; i < gitDirs.length; i++) {
-    const gitDir = gitDirs[i];
-    const wsRoot = wsRoots[i];
+  // Watchers are set up lazily — re-evaluated each call so newly discovered repos are covered.
+  const watchedDirs = new Set<string>();
+  const setupWatchers = () => {
+    const wsRoots = getWsRoots();
+    const gitDirs = getGitDirs();
+    for (let i = 0; i < gitDirs.length; i++) {
+      const gitDir = gitDirs[i];
+      const wsRoot = wsRoots[i];
+      if (watchedDirs.has(gitDir)) { continue; }
+      watchedDirs.add(gitDir);
 
-    const watcher = vscode.workspace.createFileSystemWatcher(
-      new vscode.RelativePattern(vscode.Uri.file(gitDir), '{MERGE_HEAD,CHERRY_PICK_HEAD,REBASE_HEAD,rebase-merge,rebase-apply}')
-    );
-
-    const check = async () => {
-      const state = getConflictState(gitDir);
-      if (state === 'none') { return; }
-
-      const files = await getConflictedFiles(wsRoot);
-      if (!files.length) { return; }
-
-      logger.appendLine(`[Merge] ${state} conflict detected — ${files.length} file(s)`);
-
-      const label = stateLabel(state);
-      const choice = await vscode.window.showWarningMessage(
-        `${label}: ${files.length} file${files.length !== 1 ? 's have' : ' has'} conflicts.`,
-        'Open Merge Tool',
-        'Dismiss',
+      const watcher = vscode.workspace.createFileSystemWatcher(
+        new vscode.RelativePattern(vscode.Uri.file(gitDir), '{MERGE_HEAD,CHERRY_PICK_HEAD,REBASE_HEAD,rebase-merge,rebase-apply}')
       );
 
-      if (choice === 'Open Merge Tool') {
-        const uri = await pickConflictedFile([wsRoot]);
-        if (uri) { await view.open(uri); }
-      }
-    };
+      const check = async () => {
+        const state = getConflictState(gitDir);
+        if (state === 'none') { return; }
 
-    watcher.onDidCreate(check);
-    watcher.onDidChange(check);
-    context.subscriptions.push(watcher);
+        const files = await getConflictedFiles(wsRoot);
+        if (!files.length) { return; }
 
-    // Check for conflicts that already exist when the extension activates
-    check();
-  }
+        logger.appendLine(`[Merge] ${state} conflict detected — ${files.length} file(s)`);
+
+        const label = stateLabel(state);
+        const choice = await vscode.window.showWarningMessage(
+          `${label}: ${files.length} file${files.length !== 1 ? 's have' : ' has'} conflicts.`,
+          'Open Merge Tool',
+          'Dismiss',
+        );
+
+        if (choice === 'Open Merge Tool') {
+          const uri = await pickConflictedFile([wsRoot]);
+          if (uri) { await view.open(uri); }
+        }
+      };
+
+      watcher.onDidCreate(check);
+      watcher.onDidChange(check);
+      context.subscriptions.push(watcher);
+      check();
+    }
+  };
+
+  return { setupWatchers };
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
